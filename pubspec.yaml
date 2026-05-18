@@ -36,6 +36,9 @@ dependencies:
   # QR (para ticket)
   qr_flutter: ^4.1.0
 
+  # Compartir ticket
+  share_plus: ^7.2.0
+
 dev_dependencies:
   build_runner: ^2.4.0
   riverpod_generator: ^2.3.0
@@ -44,3 +47,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/logos/

@@ -6,7 +6,13 @@ import '../../core/theme/typography.dart';
 import '../../shared/widgets/star_field.dart';
 import '../../shared/widgets/grid_backdrop.dart';
 import '../../shared/widgets/hud_frame.dart';
+import '../../shared/widgets/hud_app_bar.dart';
+import '../../shared/widgets/stratosphere_drawer.dart';
 import '../register/register_form.dart';
+import 'sections/schedule_section.dart';
+import 'sections/sponsors_section.dart';
+import 'sections/faq_section.dart';
+import 'sections/footer_section.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,6 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final DateTime _targetTime;
   late final Timer _timer;
   Duration _remaining = Duration.zero;
+  bool _menuOpen = false;
 
   @override
   void initState() {
@@ -55,31 +62,55 @@ class _HomeScreenState extends State<HomeScreen> {
           const StarField(),
           const GridBackdrop(),
           SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 56),
-                  _buildHeader(),
-                  const SizedBox(height: 32),
-                  _buildCountdown(),
-                  const SizedBox(height: 40),
-                  const RegisterForm()
-                      .animate()
-                      .fadeIn(delay: 800.ms, duration: 600.ms)
-                      .slideY(begin: 0.06, end: 0),
-                  const SizedBox(height: 48),
-                ],
-              ),
+            child: Column(
+              children: [
+                HudAppBar(onMenuTap: () => setState(() => _menuOpen = true)),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const SizedBox(height: 32),
+                              _buildHeroSection(),
+                              const SizedBox(height: 32),
+                              _buildCountdown(),
+                              const SizedBox(height: 40),
+                              const RegisterForm()
+                                  .animate()
+                                  .fadeIn(delay: 800.ms, duration: 600.ms)
+                                  .slideY(begin: 0.06, end: 0),
+                              const SizedBox(height: 56),
+                              const ScheduleSection(),
+                              const SizedBox(height: 56),
+                              const SponsorsSection(),
+                              const SizedBox(height: 56),
+                            ],
+                          ),
+                        ),
+                        const FaqSection(),
+                        const FooterSection(),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
+          if (_menuOpen)
+            StratosphereDrawer(
+              onClose: () => setState(() => _menuOpen = false),
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeroSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -105,9 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Text(
           'Sistema de telemetría activo.\nMisión en preparación.',
           style: AppTypography.small.copyWith(color: AppColors.labelSecondary),
-        )
-            .animate()
-            .fadeIn(delay: 350.ms, duration: 600.ms),
+        ).animate().fadeIn(delay: 350.ms, duration: 600.ms),
       ],
     );
   }

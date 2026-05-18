@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Background gradient: deep space dark blue -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0A0F1E;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0D1B3E;stop-opacity:1" />
+    </linearGradient>
+
+    <!-- Blue accent gradient for panels -->
+    <linearGradient id="panelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#3D7EFF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1A4FCC;stop-opacity:1" />
+    </linearGradient>
+
+    <!-- Glow filter -->
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Soft glow for signal -->
+    <filter id="signalGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Clip for rounded corners (iOS/Android style) -->
+    <clipPath id="roundedClip">
+      <rect width="1024" height="1024" rx="230" ry="230"/>
+    </clipPath>
+  </defs>
+
+  <!-- Rounded background -->
+  <rect width="1024" height="1024" rx="230" ry="230" fill="url(#bgGrad)"/>
+
+  <g clip-path="url(#roundedClip)">
+
+    <!-- Subtle star dots -->
+    <circle cx="120" cy="100" r="2.5" fill="white" opacity="0.4"/>
+    <circle cx="300" cy="60" r="1.5" fill="white" opacity="0.3"/>
+    <circle cx="750" cy="80" r="2" fill="white" opacity="0.35"/>
+    <circle cx="900" cy="140" r="1.5" fill="white" opacity="0.25"/>
+    <circle cx="60" cy="400" r="2" fill="white" opacity="0.3"/>
+    <circle cx="950" cy="350" r="2.5" fill="white" opacity="0.3"/>
+    <circle cx="180" cy="700" r="1.5" fill="white" opacity="0.25"/>
+    <circle cx="870" cy="750" r="2" fill="white" opacity="0.3"/>
+    <circle cx="500" cy="920" r="1.5" fill="white" opacity="0.2"/>
+    <circle cx="680" cy="960" r="2" fill="white" opacity="0.25"/>
+
+    <!-- Signal arcs (top-left, emanating from satellite) -->
+    <g filter="url(#signalGlow)" opacity="0.55">
+      <path d="M 340 340 A 180 180 0 0 1 520 200" fill="none" stroke="#3D7EFF" stroke-width="4" stroke-linecap="round" stroke-dasharray="12 8"/>
+      <path d="M 310 310 A 230 230 0 0 1 540 170" fill="none" stroke="#3D7EFF" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 10" opacity="0.7"/>
+      <path d="M 280 280 A 280 280 0 0 1 555 145" fill="none" stroke="#3D7EFF" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 12" opacity="0.45"/>
+    </g>
+
+    <!-- ========== SATELLITE BODY ========== -->
+    <!-- Central body box -->
+    <rect x="382" y="382" width="260" height="260" rx="28" ry="28"
+          fill="#1A2A4A" stroke="#3D7EFF" stroke-width="5" filter="url(#glow)"/>
+
+    <!-- Inner panel lines on body -->
+    <rect x="400" y="400" width="224" height="224" rx="16" ry="16"
+          fill="#0F1E3C" stroke="#2A4A8A" stroke-width="2"/>
+
+    <!-- Cross grid inside body -->
+    <line x1="512" y1="408" x2="512" y2="616" stroke="#2A5ABF" stroke-width="2" opacity="0.7"/>
+    <line x1="400" y1="512" x2="624" y2="512" stroke="#2A5ABF" stroke-width="2" opacity="0.7"/>
+
+    <!-- Central dish circle -->
+    <circle cx="512" cy="512" r="62" fill="#0D1530" stroke="#3D7EFF" stroke-width="4" filter="url(#glow)"/>
+    <circle cx="512" cy="512" r="42" fill="#0A1020" stroke="#2A5ABF" stroke-width="2"/>
+    <circle cx="512" cy="512" r="22" fill="#3D7EFF" opacity="0.9" filter="url(#glow)"/>
+    <circle cx="512" cy="512" r="10" fill="white" opacity="0.95"/>
+
+    <!-- ========== SOLAR PANELS LEFT ========== -->
+    <!-- Panel arm left -->
+    <rect x="210" y="496" width="170" height="32" rx="8" ry="8"
+          fill="#1A2A4A" stroke="#3D7EFF" stroke-width="3"/>
+
+    <!-- Left panel grid -->
+    <rect x="100" y="420" width="200" height="180" rx="12" ry="12"
+          fill="url(#panelGrad)" stroke="#5A9AFF" stroke-width="3" filter="url(#glow)"/>
+
+    <!-- Grid lines left panel -->
+    <line x1="100" y1="480" x2="300" y2="480" stroke="#0A2070" stroke-width="2.5" opacity="0.8"/>
+    <line x1="100" y1="540" x2="300" y2="540" stroke="#0A2070" stroke-width="2.5" opacity="0.8"/>
+    <line x1="166" y1="420" x2="166" y2="600" stroke="#0A2070" stroke-width="2.5" opacity="0.8"/>
+    <line x1="233" y1="420" x2="233" y2="600" stroke="#0A2070" stroke-width="2.5" opacity="0.8"/>
+
+    <!-- Panel shine left -->
+    <rect x="108" y="428" width="85" height="60" rx="6" fill="white" opacity="0.06"/>
+
+    <!-- ========== SOLAR PANELS RIGHT ========== -->
+    <!-- Panel arm right -->
+    <rect x="644" y="496" width="170" height="32" rx="8" ry="8"
+          fill="#1A2A4A" stroke="#3D7EFF" stroke-width="3"/>
+
+    <!-- Right panel grid -->
+    <rect x="724" y="420" width="200" height="180" rx="12" ry="12"
+          fill="url(#panelGrad)" stroke="#5A9AFF" stroke-width="3" filter="url(#glow)"/>
+
+    <!-- Grid lines right panel -->
+    <line x1="724" y1="480" x2="924" y2="480" stroke="#0A2070" stroke-width="2.5" opacity="0.8"/>
+    <line x1="724" y1="540" x2="924" y2="540" stroke="#0A2070" stroke-width="2.5" opacity="0.8"/>
+    <line x1="790" y1="420" x2="790" y2="600" stroke="#0A2070" stroke-width="2.5" opacity="0.8"/>
+    <line x1="857" y1="420" x2="857" y2="600" stroke="#0A2070" stroke-width="2.5" opacity="0.8"/>
+
+    <!-- Panel shine right -->
+    <rect x="732" y="428" width="85" height="60" rx="6" fill="white" opacity="0.06"/>
+
+    <!-- ========== ANTENNA / DISH ========== -->
+    <!-- Antenna mast -->
+    <rect x="506" y="280" width="12" height="100" rx="6" ry="6"
+          fill="#3D7EFF" filter="url(#glow)"/>
+
+    <!-- Antenna dish bowl -->
+    <ellipse cx="512" cy="272" rx="52" ry="22"
+             fill="none" stroke="#3D7EFF" stroke-width="5" filter="url(#glow)"/>
+    <ellipse cx="512" cy="272" rx="52" ry="22"
+             fill="#1A3070" opacity="0.6"/>
+
+    <!-- Dish ribs -->
+    <line x1="512" y1="250" x2="512" y2="294" stroke="#3D7EFF" stroke-width="2.5" opacity="0.7"/>
+    <line x1="468" y1="264" x2="556" y2="280" stroke="#3D7EFF" stroke-width="1.5" opacity="0.5"/>
+    <line x1="556" y1="264" x2="468" y2="280" stroke="#3D7EFF" stroke-width="1.5" opacity="0.5"/>
+
+    <!-- Antenna tip glow dot -->
+    <circle cx="512" cy="252" r="8" fill="#3D7EFF" filter="url(#signalGlow)"/>
+    <circle cx="512" cy="252" r="4" fill="white" opacity="0.9"/>
+
+    <!-- ========== BOTTOM THRUSTER ========== -->
+    <rect x="496" y="642" width="32" height="60" rx="8" ry="8"
+          fill="#1A2A4A" stroke="#3D7EFF" stroke-width="3"/>
+    <ellipse cx="512" cy="705" rx="24" ry="10"
+             fill="#3D7EFF" opacity="0.5" filter="url(#glow)"/>
+    <ellipse cx="512" cy="710" rx="14" ry="6"
+             fill="#7AB0FF" opacity="0.4" filter="url(#glow)"/>
+
+  </g>
+</svg>

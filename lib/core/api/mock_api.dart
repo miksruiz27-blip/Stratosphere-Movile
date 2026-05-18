@@ -9,12 +9,12 @@ class MockApi {
 
   static Future<void> register(String email, String displayName) async {
     await Future.delayed(const Duration(milliseconds: 500));
-    final otp = (100000 + Random().nextInt(900000)).toString();
+    const otp = '123456';
     _currentOtp = otp;
     _pendingEmail = email;
     _pendingDisplayName = displayName;
     debugPrint('╔══════════════════════════╗');
-    debugPrint('║  OTP GENERADO: $otp  ║');
+    debugPrint('║  OTP FIJO: $otp         ║');
     debugPrint('╚══════════════════════════╝');
   }
 

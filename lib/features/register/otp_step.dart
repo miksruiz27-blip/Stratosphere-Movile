@@ -55,7 +55,7 @@ class _OtpStepState extends State<OtpStep> {
         Text('Código de acceso', style: AppTypography.h2),
         const SizedBox(height: 8),
         Text(
-          'OTP disponible en el debug console.',
+          'Enviamos un código a ${widget.email}\n(Ver debug console para el OTP)',
           style: AppTypography.small.copyWith(color: AppColors.labelSecondary),
         ),
         const SizedBox(height: 24),

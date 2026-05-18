@@ -44,7 +44,10 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
     try {
       final ticket = await apiClient.verify(_email, otp);
       ref.read(currentTicketProvider.notifier).state = ticket;
-      if (mounted) context.go('/ticket/${ticket.ticketId}');
+      if (mounted) {
+        final encodedName = Uri.encodeComponent(ticket.displayName);
+        context.go('/ticket/${ticket.ticketId}?name=$encodedName');
+      }
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) _showError(e.toString());
