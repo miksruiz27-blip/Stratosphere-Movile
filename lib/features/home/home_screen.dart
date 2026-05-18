@@ -30,7 +30,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _targetTime = DateTime.now().add(const Duration(hours: 6));
+    // Fecha real de lanzamiento del evento
+    _targetTime = DateTime(2026, 6, 15, 10, 0, 0);
     _tick();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }

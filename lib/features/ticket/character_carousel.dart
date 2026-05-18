@@ -1,6 +1,7 @@
 import 'dart:math' show pi, cos, sin;
 import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/theme/colors.dart';
 import '../../core/theme/typography.dart';
 
@@ -78,6 +79,7 @@ class _CharacterCarouselState extends State<CharacterCarousel> {
             controller: _ctrl,
             itemCount: _chars.length,
             onPageChanged: (i) {
+              HapticFeedback.selectionClick();
               setState(() {});
               widget.onChanged(i);
             },

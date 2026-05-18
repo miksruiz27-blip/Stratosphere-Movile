@@ -6,30 +6,104 @@ import 'features/home/home_screen.dart';
 import 'features/ticket/ticket_screen.dart';
 import 'features/privacy/privacy_screen.dart';
 
+// ── Transiciones reutilizables ────────────────────────────────────────────────
+
+Widget _fadeLift(
+  BuildContext _,
+  Animation<double> anim,
+  Animation<double> __,
+  Widget child,
+) {
+  final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+  return FadeTransition(
+    opacity: curved,
+    child: SlideTransition(
+      position: Tween(begin: const Offset(0, 0.04), end: Offset.zero)
+          .animate(curved),
+      child: child,
+    ),
+  );
+}
+
+Widget _slideUp(
+  BuildContext _,
+  Animation<double> anim,
+  Animation<double> __,
+  Widget child,
+) {
+  final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+  return FadeTransition(
+    opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+    child: SlideTransition(
+      position: Tween(begin: const Offset(0, 0.10), end: Offset.zero)
+          .animate(curved),
+      child: child,
+    ),
+  );
+}
+
+Widget _slideRight(
+  BuildContext _,
+  Animation<double> anim,
+  Animation<double> __,
+  Widget child,
+) =>
+    SlideTransition(
+      position: Tween(begin: const Offset(1.0, 0), end: Offset.zero).animate(
+        CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
+      ),
+      child: child,
+    );
+
+// ── Router ────────────────────────────────────────────────────────────────────
+
 final _router = GoRouter(
   initialLocation: '/splash',
   routes: [
     GoRoute(
       path: '/splash',
-      builder: (context, state) => const SplashScreen(),
+      pageBuilder: (ctx, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const SplashScreen(),
+        transitionDuration: const Duration(milliseconds: 600),
+        transitionsBuilder: (_, anim, __, child) =>
+            FadeTransition(opacity: anim, child: child),
+      ),
     ),
     GoRoute(
       path: '/',
-      builder: (context, state) => const HomeScreen(),
+      pageBuilder: (ctx, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const HomeScreen(),
+        transitionDuration: const Duration(milliseconds: 500),
+        transitionsBuilder: _fadeLift,
+      ),
     ),
     GoRoute(
       path: '/ticket/:ticketId',
-      builder: (context, state) => TicketScreen(
-        ticketId: state.pathParameters['ticketId']!,
-        ownerName: state.uri.queryParameters['name'],
+      pageBuilder: (ctx, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: TicketScreen(
+          ticketId: state.pathParameters['ticketId']!,
+          ownerName: state.uri.queryParameters['name'],
+        ),
+        transitionDuration: const Duration(milliseconds: 550),
+        transitionsBuilder: _slideUp,
       ),
     ),
     GoRoute(
       path: '/privacy',
-      builder: (context, state) => const PrivacyScreen(),
+      pageBuilder: (ctx, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const PrivacyScreen(),
+        transitionDuration: const Duration(milliseconds: 400),
+        transitionsBuilder: _slideRight,
+      ),
     ),
   ],
 );
+
+// ── App ───────────────────────────────────────────────────────────────────────
 
 class StratosphereApp extends StatelessWidget {
   const StratosphereApp({super.key});

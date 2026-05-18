@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 import '../../core/theme/colors.dart';
@@ -44,10 +45,12 @@ class _EmailStepState extends State<EmailStep> {
 
   void _submit() {
     if (!_privacyAccepted) {
+      HapticFeedback.lightImpact();
       setState(() => _showPrivacyError = true);
       return;
     }
     if (_form.valid) {
+      HapticFeedback.mediumImpact();
       widget.onSubmit(
         _form.control('email').value as String,
         _form.control('displayName').value as String,

@@ -20,7 +20,6 @@ class RegisterForm extends ConsumerStatefulWidget {
 class _RegisterFormState extends ConsumerState<RegisterForm> {
   int _step = 0; // 0 = email, 1 = otp
   String _email = '';
-  String _displayName = '';
   bool _isLoading = false;
 
   Future<void> _onEmailSubmit(String email, String displayName) async {
@@ -28,7 +27,6 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
     try {
       await apiClient.register(email, displayName);
       _email = email;
-      _displayName = displayName;
       setState(() {
         _step = 1;
         _isLoading = false;

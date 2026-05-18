@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -36,6 +39,28 @@ class TicketScreen extends ConsumerStatefulWidget {
 
 class _TicketScreenState extends ConsumerState<TicketScreen> {
   bool _menuOpen = false;
+  final _ticketKey = GlobalKey();
+
+  Future<void> _captureAndShare() async {
+    HapticFeedback.mediumImpact();
+    try {
+      final boundary =
+          _ticketKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      final image = await boundary.toImage(pixelRatio: 3.0);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      final Uint8List pngBytes = byteData!.buffer.asUint8List();
+      await Share.shareXFiles(
+        [XFile.fromData(pngBytes, mimeType: 'image/png', name: 'ticket.png')],
+        text: 'Mi ticket Proyecto Estratósfera 🚀',
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo exportar el ticket')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -84,14 +109,17 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 20),
-                        _TicketCard(
-                          displayName: displayName,
-                          ticketId: qrData,
-                          serialNumber: serialNumber,
-                          selectedChar: selectedChar,
-                          onCharacterChanged: (i) => ref
-                              .read(selectedCharacterProvider.notifier)
-                              .state = i,
+                        RepaintBoundary(
+                          key: _ticketKey,
+                          child: _TicketCard(
+                            displayName: displayName,
+                            ticketId: qrData,
+                            serialNumber: serialNumber,
+                            selectedChar: selectedChar,
+                            onCharacterChanged: (i) => ref
+                                .read(selectedCharacterProvider.notifier)
+                                .select(i),
+                          ),
                         ),
                         const SizedBox(height: 24),
                         SizedBox(
@@ -102,6 +130,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                               backgroundColor: AppColors.hudRed,
                             ),
                             onPressed: () async {
+                              HapticFeedback.lightImpact();
                               try {
                                 await Share.share(
                                   'Mi ticket Stratosphere: $ticketId\n'
@@ -135,12 +164,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                               side: const BorderSide(
                                   color: AppColors.labelSecondary),
                             ),
-                            onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text('Próximamente')),
-                              );
-                            },
+                            onPressed: _captureAndShare,
                             child: Text(
                               'Descargar PNG',
                               style: AppTypography.xs.copyWith(

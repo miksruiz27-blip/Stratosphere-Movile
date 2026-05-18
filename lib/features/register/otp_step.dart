@@ -38,7 +38,10 @@ class _OtpStepState extends State<OtpStep> {
 
   void _submit() {
     final code = _ctrl.text.trim();
-    if (code.length == 6) widget.onSubmit(code);
+    if (code.length == 6) {
+      HapticFeedback.mediumImpact();
+      widget.onSubmit(code);
+    }
   }
 
   @override
