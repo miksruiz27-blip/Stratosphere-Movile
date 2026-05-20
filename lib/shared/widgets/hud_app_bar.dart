@@ -4,11 +4,23 @@ import '../../core/theme/typography.dart';
 
 class HudAppBar extends StatelessWidget {
   final VoidCallback? onMenuTap;
+  final Widget? trailing;
 
-  const HudAppBar({super.key, this.onMenuTap});
+  const HudAppBar({super.key, this.onMenuTap, this.trailing});
 
   @override
   Widget build(BuildContext context) {
+    Widget? trailingWidget = trailing;
+    if (trailingWidget == null && onMenuTap != null) {
+      trailingWidget = GestureDetector(
+        onTap: onMenuTap,
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          child: const Icon(Icons.menu, color: AppColors.labelPrimary, size: 22),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: Row(
@@ -34,14 +46,7 @@ class HudAppBar extends StatelessWidget {
               ),
             ],
           ),
-          if (onMenuTap != null)
-            GestureDetector(
-              onTap: onMenuTap,
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                child: const Icon(Icons.menu, color: AppColors.labelPrimary, size: 22),
-              ),
-            ),
+          if (trailingWidget != null) trailingWidget,
         ],
       ),
     );

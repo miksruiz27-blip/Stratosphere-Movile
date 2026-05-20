@@ -18,12 +18,15 @@ class _CharDef {
   const _CharDef(this.name, this.title, this.accent);
 }
 
+const _kGold = Color(0xFFFFD700);
+
 const _chars = [
   _CharDef('ASTRONAUTA', 'EXPLORADOR CLÁSICO', _orange),
   _CharDef('ALIENÍGENA', 'EXPLORADOR GALÁCTICO', Color(0xFF22C55E)),
   _CharDef('INGENIERO', 'ING. DE SISTEMAS', Color(0xFF06B6D4)),
   _CharDef('PILOTO', 'PILOTO ESPACIAL', Color(0xFFF59E0B)),
   _CharDef('COMANDANTE', 'ANDROIDE CIBERNÉTICO', Color(0xFFA855F7)),
+  _CharDef('ESTELAR ★', 'ESTATUS GOLD', _kGold), // índice 5 — bloqueado hasta ganar
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -33,11 +36,13 @@ const _chars = [
 class CharacterCarousel extends StatefulWidget {
   final int initialIndex;
   final ValueChanged<int> onChanged;
+  final bool isGoldUnlocked;
 
   const CharacterCarousel({
     super.key,
     this.initialIndex = 0,
     required this.onChanged,
+    this.isGoldUnlocked = false,
   });
 
   @override
@@ -88,15 +93,47 @@ class _CharacterCarouselState extends State<CharacterCarousel> {
               final scale = lerpDouble(1.0, 0.68, diff)!;
               final opacity = lerpDouble(1.0, 0.42, diff)!;
               final isCenter = index == _selected;
+              final isGoldChar = index == _chars.length - 1;
+              final isLocked = isGoldChar && !widget.isGoldUnlocked;
 
               return Transform.scale(
                 scale: scale,
                 child: Opacity(
                   opacity: opacity,
-                  child: _CharacterBubble(
-                    charIndex: index,
-                    isActive: isCenter,
-                    accent: _chars[index].accent,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      _CharacterBubble(
+                        charIndex: index,
+                        isActive: isCenter && !isLocked,
+                        accent: _chars[index].accent,
+                      ),
+                      if (isLocked)
+                        Positioned.fill(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.black.withValues(alpha: 0.72),
+                            ),
+                            child: const Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.lock_outline, color: _kGold, size: 22),
+                                SizedBox(height: 4),
+                                Text(
+                                  'GOLD',
+                                  style: TextStyle(
+                                    color: _kGold,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               );
@@ -107,27 +144,38 @@ class _CharacterCarouselState extends State<CharacterCarousel> {
         // Nombre del personaje seleccionado
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
-          child: Column(
+          child: Builder(
             key: ValueKey(_selected),
-            children: [
-              Text(
-                _chars[_selected].name,
-                style: AppTypography.xs.copyWith(
-                  color: _chars[_selected].accent,
-                  letterSpacing: 2.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                _chars[_selected].title,
-                style: AppTypography.xs.copyWith(
-                  color: AppColors.labelTertiary,
-                  letterSpacing: 1,
-                  fontSize: 10,
-                ),
-              ),
-            ],
+            builder: (ctx) {
+              final isLocked =
+                  _selected == _chars.length - 1 && !widget.isGoldUnlocked;
+              return Column(
+                children: [
+                  Text(
+                    isLocked ? 'BLOQUEADO' : _chars[_selected].name,
+                    style: AppTypography.xs.copyWith(
+                      color: isLocked
+                          ? AppColors.labelTertiary
+                          : _chars[_selected].accent,
+                      letterSpacing: 2.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    isLocked
+                        ? 'Juega Asteroid Dodge para desbloquear'
+                        : _chars[_selected].title,
+                    style: AppTypography.xs.copyWith(
+                      color: AppColors.labelTertiary,
+                      letterSpacing: isLocked ? 0.5 : 1,
+                      fontSize: 10,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              );
+            },
           ),
         ),
         const SizedBox(height: 12),
@@ -182,6 +230,7 @@ class _CharacterBubble extends StatelessWidget {
     _EngineerCharPainter(),
     _PilotCharPainter(),
     _CommanderCharPainter(),
+    _GoldCharPainter(),
   ];
 
   @override
@@ -707,6 +756,166 @@ class _CommanderCharPainter extends CustomPainter {
         ..color = _purple.withValues(alpha: 0.4)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Painter 6 — Astronauta Estelar GOLD (desbloqueado)
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _GoldCharPainter extends CustomPainter {
+  const _GoldCharPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final center = Offset(cx, cy);
+    final r = size.width / 2;
+
+    const gold = Color(0xFFFFD700);
+    const goldDim = Color(0xFFB8860B);
+
+    // Aura dorada
+    canvas.drawCircle(
+      center,
+      r,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          const Color(0xFF4A3800),
+          const Color(0xFF1A1200),
+          Colors.transparent,
+        ], stops: const [
+          0.0,
+          0.55,
+          1.0
+        ]).createShader(Rect.fromCircle(center: center, radius: r)),
+    );
+
+    // Anillo exterior dorado con glow
+    canvas.drawCircle(
+      center,
+      r - 4,
+      Paint()
+        ..color = gold.withValues(alpha: 0.9)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 6),
+    );
+    canvas.drawCircle(
+      center,
+      r - 4,
+      Paint()
+        ..color = gold
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+
+    // Corona de 5 puntas encima del casco
+    final crownCx = cx;
+    final crownCy = cy - r * 0.72;
+    const crownPoints = 5;
+    final crownPath = Path();
+    for (int i = 0; i < crownPoints * 2; i++) {
+      final angle = pi * i / crownPoints - pi / 2;
+      final dist = i.isEven ? 10.0 : 5.5;
+      final px = crownCx + dist * cos(angle);
+      final py = crownCy + dist * sin(angle);
+      i == 0 ? crownPath.moveTo(px, py) : crownPath.lineTo(px, py);
+    }
+    crownPath.close();
+    canvas.drawPath(
+      crownPath,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [gold, Color(0xFFFFF8DC), goldDim],
+        ).createShader(Rect.fromCenter(
+          center: Offset(crownCx, crownCy),
+          width: 22,
+          height: 18,
+        )),
+    );
+    canvas.drawPath(
+      crownPath,
+      Paint()
+        ..color = gold
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8,
+    );
+
+    // Casco dorado
+    final helmR = r * 0.30;
+    canvas.drawCircle(center, helmR, Paint()..color = const Color(0xFF1A1000));
+    canvas.drawCircle(
+      center,
+      helmR,
+      Paint()
+        ..color = gold
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0,
+    );
+
+    // Visor reflectivo dorado
+    final vRect = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+          center: center, width: helmR * 1.12, height: helmR * 0.68),
+      const Radius.circular(6),
+    );
+    canvas.drawRRect(
+      vRect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFD700), Color(0xFF92400E)],
+        ).createShader(vRect.outerRect),
+    );
+    canvas.drawRRect(
+      vRect,
+      Paint()
+        ..color = gold
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0,
+    );
+
+    // Reflejo en visor
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(cx - helmR * 0.35, cy - helmR * 0.24,
+            helmR * 0.40, helmR * 0.12),
+        const Radius.circular(3),
+      ),
+      Paint()..color = Colors.white.withValues(alpha: 0.40),
+    );
+
+    // Punto de luz en el visor
+    canvas.drawCircle(
+      center,
+      2.0,
+      Paint()
+        ..color = gold.withValues(alpha: 0.9)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 4),
+    );
+    canvas.drawCircle(center, 1.5, Paint()..color = Colors.white);
+
+    // Collar dorado
+    canvas.drawArc(
+      Rect.fromCenter(
+        center: Offset(cx, cy + helmR),
+        width: helmR * 1.7,
+        height: helmR * 0.4,
+      ),
+      pi,
+      pi,
+      false,
+      Paint()
+        ..color = gold.withValues(alpha: 0.7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
     );
   }
 

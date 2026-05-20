@@ -9,11 +9,12 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/theme/colors.dart';
 import '../../core/theme/typography.dart';
 import '../../core/providers/character_provider.dart';
+import '../../core/providers/gold_reward_provider.dart';
 import '../../shared/widgets/star_field.dart';
+import '../register/register_form.dart' show currentTicketProvider;
 import '../../shared/widgets/grid_backdrop.dart';
 import '../../shared/widgets/hud_app_bar.dart';
-import '../../shared/widgets/stratosphere_drawer.dart';
-import '../register/register_form.dart';
+import '../../shared/widgets/hud_snack_bar.dart';
 import 'character_carousel.dart';
 
 const _orange = Color(0xFFF97316);
@@ -38,7 +39,6 @@ class TicketScreen extends ConsumerStatefulWidget {
 }
 
 class _TicketScreenState extends ConsumerState<TicketScreen> {
-  bool _menuOpen = false;
   final _ticketKey = GlobalKey();
 
   Future<void> _captureAndShare() async {
@@ -54,11 +54,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
         text: 'Mi ticket Proyecto Estratósfera 🚀',
       );
     } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo exportar el ticket')),
-        );
-      }
+      if (mounted) showHudSnackBar(context, 'No se pudo exportar el ticket');
     }
   }
 
@@ -66,6 +62,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
   Widget build(BuildContext context) {
     final ticket = ref.watch(currentTicketProvider);
     final selectedChar = ref.watch(selectedCharacterProvider);
+    final isGold = ref.watch(goldRewardProvider);
 
     final displayName =
         ticket?.displayName ?? widget.ownerName ?? 'TRIPULANTE';
@@ -85,7 +82,17 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
             child: Column(
               children: [
                 HudAppBar(
-                  onMenuTap: () => setState(() => _menuOpen = true),
+                  trailing: GestureDetector(
+                    onTap: () => context.go('/'),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      child: const Icon(
+                        Icons.close,
+                        color: AppColors.labelSecondary,
+                        size: 22,
+                      ),
+                    ),
+                  ),
                 ),
                 Expanded(
                   child: SingleChildScrollView(
@@ -116,6 +123,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                             ticketId: qrData,
                             serialNumber: serialNumber,
                             selectedChar: selectedChar,
+                            isGoldUnlocked: isGold,
                             onCharacterChanged: (i) => ref
                                 .read(selectedCharacterProvider.notifier)
                                 .select(i),
@@ -138,11 +146,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                                 );
                               } catch (_) {
                                 if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content:
-                                            Text('No se pudo compartir')),
-                                  );
+                                  showHudSnackBar(context, 'No se pudo compartir');
                                 }
                               }
                             },
@@ -174,6 +178,72 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                             ),
                           ),
                         ),
+                        const SizedBox(height: 16),
+
+                        // ── Sección Gold ───────────────────────────────
+                        if (isGold)
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                  color: const Color(0xFFFFD700)
+                                      .withValues(alpha: 0.5)),
+                              gradient: LinearGradient(
+                                colors: [
+                                  const Color(0xFFFFD700).withValues(alpha: 0.08),
+                                  Colors.transparent,
+                                ],
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.star,
+                                    color: Color(0xFFFFD700), size: 14),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'ESTATUS GOLD ACTIVO',
+                                  style: AppTypography.xs.copyWith(
+                                    color: const Color(0xFFFFD700),
+                                    letterSpacing: 2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        else
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(
+                                  color: const Color(0xFFFFD700)
+                                      .withValues(alpha: 0.55),
+                                ),
+                              ),
+                              onPressed: () => context.push('/game'),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.star_outline,
+                                      color: Color(0xFFFFD700), size: 16),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'DESBLOQUEAR ESTATUS GOLD',
+                                    style: AppTypography.xs.copyWith(
+                                      color: const Color(0xFFFFD700),
+                                      letterSpacing: 1.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
                         const SizedBox(height: 8),
                         TextButton(
                           onPressed: () => context.go('/'),
@@ -194,10 +264,6 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
               ],
             ),
           ),
-          if (_menuOpen)
-            StratosphereDrawer(
-              onClose: () => setState(() => _menuOpen = false),
-            ),
         ],
       ),
     );
@@ -213,6 +279,7 @@ class _TicketCard extends StatelessWidget {
   final String ticketId;
   final String serialNumber;
   final int selectedChar;
+  final bool isGoldUnlocked;
   final ValueChanged<int> onCharacterChanged;
 
   const _TicketCard({
@@ -220,6 +287,7 @@ class _TicketCard extends StatelessWidget {
     required this.ticketId,
     required this.serialNumber,
     required this.selectedChar,
+    required this.isGoldUnlocked,
     required this.onCharacterChanged,
   });
 
@@ -463,14 +531,33 @@ class _TicketCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      serialNumber,
-                      style: AppTypography.countdown.copyWith(
-                        color: _orange,
-                        fontSize: 28,
-                        letterSpacing: 2,
-                      ),
-                    ),
+                    isGoldUnlocked
+                        ? ShaderMask(
+                            shaderCallback: (bounds) =>
+                                const LinearGradient(
+                              colors: [
+                                Color(0xFFFFD700),
+                                Color(0xFFFFF8DC),
+                                Color(0xFFB8860B),
+                              ],
+                            ).createShader(bounds),
+                            child: Text(
+                              '$serialNumber-GOLD',
+                              style: AppTypography.countdown.copyWith(
+                                color: Colors.white,
+                                fontSize: 20,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                          )
+                        : Text(
+                            serialNumber,
+                            style: AppTypography.countdown.copyWith(
+                              color: _orange,
+                              fontSize: 28,
+                              letterSpacing: 2,
+                            ),
+                          ),
                   ],
                 ),
               ],
@@ -479,6 +566,7 @@ class _TicketCard extends StatelessWidget {
             // ── Carrusel de personajes ────────────────────────────────────────
             CharacterCarousel(
               initialIndex: selectedChar,
+              isGoldUnlocked: isGoldUnlocked,
               onChanged: onCharacterChanged,
             ),
             const SizedBox(height: 24),

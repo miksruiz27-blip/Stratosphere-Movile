@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/shell/shell_screen.dart';
 import 'features/splash/splash_screen.dart';
-import 'features/home/home_screen.dart';
 import 'features/ticket/ticket_screen.dart';
+import 'features/game/asteroid_dodge_screen.dart';
 import 'features/privacy/privacy_screen.dart';
 
-// ── Transiciones reutilizables ────────────────────────────────────────────────
+// ── Transiciones ──────────────────────────────────────────────────────────────
 
 Widget _fadeLift(
   BuildContext _,
@@ -70,15 +71,19 @@ final _router = GoRouter(
             FadeTransition(opacity: anim, child: child),
       ),
     ),
+
+    // ── Shell principal con swipe entre tabs ──────────────────────────────
     GoRoute(
       path: '/',
       pageBuilder: (ctx, state) => CustomTransitionPage(
         key: state.pageKey,
-        child: const HomeScreen(),
+        child: const ShellScreen(),
         transitionDuration: const Duration(milliseconds: 500),
         transitionsBuilder: _fadeLift,
       ),
     ),
+
+    // ── Rutas modales fuera del shell ─────────────────────────────────────
     GoRoute(
       path: '/ticket/:ticketId',
       pageBuilder: (ctx, state) => CustomTransitionPage(
@@ -88,6 +93,15 @@ final _router = GoRouter(
           ownerName: state.uri.queryParameters['name'],
         ),
         transitionDuration: const Duration(milliseconds: 550),
+        transitionsBuilder: _slideUp,
+      ),
+    ),
+    GoRoute(
+      path: '/game',
+      pageBuilder: (ctx, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: const AsteroidDodgeScreen(),
+        transitionDuration: const Duration(milliseconds: 500),
         transitionsBuilder: _slideUp,
       ),
     ),

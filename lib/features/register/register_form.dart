@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_client.dart';
 import '../../shared/models/ticket_model.dart';
 import '../../shared/widgets/hud_frame.dart';
+import '../../shared/widgets/hud_snack_bar.dart';
 import 'email_step.dart';
 import 'otp_step.dart';
 
@@ -53,9 +54,7 @@ class _RegisterFormState extends ConsumerState<RegisterForm> {
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    showHudSnackBar(context, message, isError: true);
   }
 
   @override

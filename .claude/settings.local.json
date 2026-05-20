@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(flutter pub:*)",
-      "Bash(flutter analyze:*)"
+      "Bash(flutter analyze:*)",
+      "Bash(dart run:*)",
+      "Bash(ls \"C:\\\\Users\\\\lachu\\\\stratosphere_app\\\\android\\\\app\\\\src\\\\main\\\\res\\\\mipmap-xxxhdpi\"\" && ls \"C:Userslachustratosphere_appiosRunnerAssets.xcassetsAppIcon.appiconset\"\")"
     ]
   }
 }
